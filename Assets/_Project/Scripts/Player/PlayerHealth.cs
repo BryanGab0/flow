@@ -53,6 +53,9 @@ public class PlayerHealth : MonoBehaviour
         lastDamageTime = Time.time;
 
         CurrentHealth = Mathf.Max(CurrentHealth - amount, 0);
+
+        GetComponent<PlayerAudio>()?.PlayDamage();
+        
         OnHealthChanged?.Invoke(CurrentHealth, maxHealth);
 
         if(CurrentHealth == 0)
