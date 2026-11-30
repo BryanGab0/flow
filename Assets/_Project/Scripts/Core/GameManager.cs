@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using TMPro;
 
 // GameManager: guarda os PONTOS e as VIDAS da partida e atualiza o HUD.
@@ -13,7 +14,8 @@ using TMPro;
 //     if (GameManager.Instance != null) GameManager.Instance.AdicionarPontos(10);
 // O "if" deixa o código seguro nas cenas de teste (Dev_*), que não têm GameManager.
 //
-// CONCEITOS: singleton, propriedade estática, DontDestroyOnLoad, TextMeshPro.
+// CONCEITOS: singleton, propriedade estática, DontDestroyOnLoad, TextMeshPro,
+//            evento SceneManager.sceneLoaded (esconder o HUD fora da cena do jogo).
 public class GameManager : MonoBehaviour
 {
     // "static" = pertence à CLASSE, não a um objeto. Existe uma só no jogo inteiro,
@@ -27,6 +29,13 @@ public class GameManager : MonoBehaviour
     [Header("HUD (arraste os textos do Canvas filho)")]
     [SerializeField] private TextMeshProUGUI pontosText;   // ao lado da moeda, canto superior direito
     [SerializeField] private TextMeshProUGUI vidasText;    // ao lado do coração, canto superior esquerdo
+
+    [Header("Cena onde o HUD aparece")]
+    [SerializeField] private string cenaDoJogo = "Main"; // no Menu (e em outras cenas) o HUD fica escondido
+
+    // O Canvas do HUD (filho deste objeto). Achado por código no Awake,
+    // então não precisa arrastar nada no Inspector.
+    private Canvas hudCanvas;
 
     // Leitura pública, escrita só por aqui: os outros scripts podem CONSULTAR
     // os valores, mas só mudam pelos métodos abaixo (que também atualizam o HUD).
@@ -60,7 +69,39 @@ public class GameManager : MonoBehaviour
         // Só funciona em objetos na raiz da hierarquia, por isso o GameManager não tem pai.
         DontDestroyOnLoad(gameObject);
 
+        // "true" = procura também em filhos desativados.
+        hudCanvas = GetComponentInChildren<Canvas>(true);
+
+        // Evento do Unity disparado TODA vez que uma cena termina de carregar.
+        // Inscrevemos só aqui (depois do teste do singleton) para que a cópia
+        // duplicada, que se destrói logo acima, nunca escute o evento.
+        SceneManager.sceneLoaded += AoCarregarCena;
+
+        // A cena em que o GameManager nasceu já está carregada: aplica a regra agora também.
+        AtualizarVisibilidadeHUD(SceneManager.GetActiveScene());
+
         ReiniciarPartida();
+    }
+
+    private void OnDestroy()
+    {
+        // Sempre desinscrever: senão o evento (que é estático) guardaria uma
+        // referência a um objeto destruído e daria erro na próxima troca de cena.
+        if (Instance == this) SceneManager.sceneLoaded -= AoCarregarCena;
+    }
+
+    private void AoCarregarCena(Scene cena, LoadSceneMode modo)
+    {
+        // Cenas carregadas em modo Additive se somam à atual (ex.: um pedaço de fase);
+        // elas não trocam "onde o jogador está", então não mudam o HUD.
+        if (modo == LoadSceneMode.Single) AtualizarVisibilidadeHUD(cena);
+    }
+
+    // Mostra o HUD só na cena do jogo. Desligar o componente Canvas (em vez do
+    // GameObject) só para de DESENHAR: os textos continuam sendo atualizados.
+    private void AtualizarVisibilidadeHUD(Scene cena)
+    {
+        if (hudCanvas != null) hudCanvas.enabled = cena.name == cenaDoJogo;
     }
 
     // Soma pontos (moeda, FXPad, chegada...). Valores negativos são ignorados

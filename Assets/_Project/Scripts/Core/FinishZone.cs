@@ -8,6 +8,7 @@ public class FinishZone : MonoBehaviour
 {
     [SerializeField] private string winMessage = "Você chegou ao fim!";
     [SerializeField] private float restartDelay = 4f;
+    [SerializeField] private string menuSceneName = "Menu";
     [SerializeField] private int bonusChegada = 100; // pontos extras por terminar a fase
 
     private bool finished;
@@ -49,9 +50,9 @@ public class FinishZone : MonoBehaviour
         yield return new WaitForSeconds(restartDelay);
 
         // Fase concluída: a próxima tentativa começa do zero (pontos e vidas).
-        // Sem isso, o GameManager (que sobrevive ao recarregamento) somaria as partidas.
+        // Sem isso, o GameManager (que sobrevive à troca de cena) somaria as partidas.
         if (GameManager.Instance != null) GameManager.Instance.ReiniciarPartida();
 
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        SceneManager.LoadScene(menuSceneName);
     }
 }

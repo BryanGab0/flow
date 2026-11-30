@@ -145,10 +145,11 @@ public class PlayerMovement : MonoBehaviour
         {
             verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
 
+            GetComponent<PlayerAudio>()?.PlayJump();
+
             lastJumpPressedTime = -999f;
             lastGroundedTime = -999f;
         }
-
         verticalVelocity += gravity * Time.deltaTime;
 
         Vector3 velocity = horizontalVelocity + Vector3.up * verticalVelocity;
