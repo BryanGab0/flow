@@ -8,6 +8,7 @@ public class FinishZone : MonoBehaviour
 {
     [SerializeField] private string winMessage = "Você chegou ao fim!";
     [SerializeField] private float restartDelay = 4f;
+    [SerializeField] private string menuSceneName = "Menu";
 
     private bool finished;
 
@@ -43,6 +44,6 @@ public class FinishZone : MonoBehaviour
     private IEnumerator RestartAfterDelay()
     {
         yield return new WaitForSeconds(restartDelay);
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        SceneManager.LoadScene(menuSceneName);
     }
 }
