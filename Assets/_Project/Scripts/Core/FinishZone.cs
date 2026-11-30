@@ -35,14 +35,17 @@ public class FinishZone : MonoBehaviour
             movement.enabled = false;
         }
 
-        PlayerHUD hud = other.GetComponentInChildren<PlayerHUD>();
+        TelaFinal tela = FindFirstObjectByType<TelaFinal>();
+        PlayerHealth vida = other.GetComponent<PlayerHealth>();
 
-        if (hud != null)
+        if (tela != null && vida != null)
         {
-            hud.ShowMessage(winMessage);
+            tela.Mostrar(vida);
         }
-
-        StartCoroutine(RestartAfterDelay());
+        else
+        {
+            StartCoroutine(RestartAfterDelay());
+        }
     }
 
     private IEnumerator RestartAfterDelay()

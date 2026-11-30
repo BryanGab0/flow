@@ -50,6 +50,11 @@ public class PlayerMovement : MonoBehaviour
             return;
         }
 
+        if (MenuPausa.Pausado)
+        {
+            return;
+        }
+
         HandleCursor(keyboard, mouse);
 
         if(Cursor.lockState != CursorLockMode.Locked)
@@ -63,11 +68,6 @@ public class PlayerMovement : MonoBehaviour
 
     private void HandleCursor(Keyboard keyboard, Mouse mouse)
     {
-        if (keyboard.escapeKey.wasPressedThisFrame)
-        {
-            LockCursor(false);
-        }
-
         if (mouse.leftButton.wasPressedThisFrame)
         {
             LockCursor(true);
